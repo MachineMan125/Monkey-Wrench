@@ -59,6 +59,15 @@ don't match) and add an entry to the changelog.
 
 Monkey Wrench backups. They include the values your scripts have saved, which can be API keys.
 
+## No warranty or support
+
+Monkey Wrench is a personal project, shared as is. It comes with no warranty, and I can't promise
+support, fixes or updates. Back up your scripts before you install or update, and use it at your
+own risk.
+
+Userscripts are written by other people. I don't review them and I'm not responsible for what
+they do.
+
 ## License
 
 [MIT](LICENSE). The bundled libraries (acorn, CodeMirror and fflate) keep their own licenses,

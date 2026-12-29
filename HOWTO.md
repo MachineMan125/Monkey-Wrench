@@ -1,5 +1,7 @@
 # How to use Monkey Wrench
 
+> Monkey Wrench is shared as is, with [no warranty or support](README.md#no-warranty-or-support).
+
 New to userscripts? Start at the top. Otherwise, jump to what you need:
 
 - [What is this?](#what-is-this)
