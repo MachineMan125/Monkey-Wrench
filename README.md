@@ -58,3 +58,8 @@ don't match) and add an entry to the changelog.
 ## Keep out of this repo
 
 Monkey Wrench backups. They include the values your scripts have saved, which can be API keys.
+
+## License
+
+[MIT](LICENSE). The bundled libraries (acorn, CodeMirror and fflate) keep their own licenses,
+which are next to them in `shared/vendor/`.
