@@ -4,6 +4,8 @@ A userscript manager in the style of Tampermonkey and Violentmonkey, with builds
 Chromium, Firefox and Ladybird. What changed in each version is in
 [`shared/CHANGELOG.md`](shared/CHANGELOG.md).
 
+**New here? Read the [how-to guide](HOWTO.md)** for installing, using and writing scripts.
+
 ## Get the packages
 
 Actions tab > **Package Monkey Wrench** > **Run workflow**. When it finishes, download
