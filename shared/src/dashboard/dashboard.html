@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monkey Wrench — Dashboard</title>
+  <link rel="icon" href="../../icons/icon-32.png">
+  <link rel="stylesheet" href="../lib/ui.css">
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="../../icons/icon-48.png" alt="" width="26" height="26">
+      <span>Monkey Wrench</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="scripts" role="tab">Installed</button>
+      <button class="tab" data-tab="sync" role="tab">Sync</button>
+      <button class="tab" data-tab="settings" role="tab">Settings</button>
+      <button class="tab" data-tab="help" role="tab">Help</button>
+    </nav>
+    <label class="global-toggle" title="Turn all scripts on or off">
+      <span class="muted small" id="globalLabel">Enabled</span>
+      <span class="switch"><input type="checkbox" id="globalEnabled"><span></span></span>
+    </label>
+  </header>
+
+  <main>
+    <section id="setup" class="hidden"></section>
+
+    <section id="view-scripts" class="view">
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Search scripts…" autocomplete="off">
+        <label class="sort-label small muted">Sort
+          <select id="sort">
+            <option value="order">Execution order</option>
+            <option value="name">Name</option>
+            <option value="updated">Last updated</option>
+            <option value="enabled">Enabled first</option>
+          </select>
+        </label>
+        <div class="toolbar-actions">
+          <button class="btn primary" id="btnNew">+ New script</button>
+          <button class="btn" id="btnUrl">Install from URL</button>
+          <button class="btn" id="btnLocal" title="Review and install a .user.js file from this computer">Install file…</button>
+          <button class="btn" id="btnImport">Import</button>
+          <button class="btn" id="btnExport" title="Full backup: scripts, stored values, settings and order">Export</button>
+          <button class="btn" id="btnExportScripts" title="Save plain .user.js files to this computer">Export scripts…</button>
+          <button class="btn" id="btnUpdates">Check for updates</button>
+          <input type="file" id="fileInput" multiple accept=".js,.zip,.json,.txt" class="hidden">
+          <input type="file" id="localInput" accept=".js,.txt" class="hidden">
+        </div>
+      </div>
+      <p class="muted small order-hint" id="orderHint">Scripts run top to bottom. Drag <span class="handle-glyph">⠿</span> or type a number to change the order. Order applies among scripts with the same <code>@run-at</code>, so a <code>document-start</code> script always runs before a <code>document-idle</code> one.</p>
+      <div id="list" class="card list"></div>
+      <p class="muted small drop-hint">Tip: drop <code>.user.js</code> files, a Monkey Wrench backup, or a Tampermonkey / Violentmonkey <code>.zip</code> export anywhere on this page to import.</p>
+    </section>
+
+
+    <section id="view-sync" class="view hidden">
+      <div class="card sync">
+        <div class="sync-head">
+          <div>
+            <h2 class="sync-title">Sync between browsers</h2>
+            <p class="muted small" id="syncStatus">Sync is off.</p>
+          </div>
+          <button class="btn primary" id="btnSyncNow" disabled>Sync now</button>
+        </div>
+
+        <div class="providers" role="radiogroup" aria-label="Where to keep the synced copy">
+          <label class="provider"><input type="radio" name="provider" value="off">
+            <span><b>Off</b><span class="muted small">Scripts stay in this browser only.</span></span></label>
+          <label class="provider"><input type="radio" name="provider" value="firefox">
+            <span><b id="bsLabel">Firefox Sync</b><span class="muted small" id="bsDesc">Uses your Firefox / Waterfox account. No setup, 100 KB limit.</span></span></label>
+          <label class="provider"><input type="radio" name="provider" value="gdrive">
+            <span><b>Google Drive</b><span class="muted small">Everything, in a private app folder. One-time setup.</span></span></label>
+          <label class="provider"><input type="radio" name="provider" value="webdav">
+            <span><b>WebDAV</b><span class="muted small">Nextcloud, ownCloud, a NAS, Koofr…</span></span></label>
+        </div>
+
+        <div class="pane-provider hidden" data-for="firefox">
+          <div class="only-firefox">
+            <p>Monkey Wrench data rides along with your browser's own sync. Make sure you're signed in to your Firefox / Waterfox account and that <b>Add-ons</b> is ticked in the sync settings on every browser.</p>
+            <p class="muted small">Firefox gives each extension about 100 KB of sync space. Scripts installed from a link sync as that link and re-download on the other browser. Large scripts you wrote or edited yourself may not fit; Monkey Wrench lists any it had to leave out after each sync. Firefox Sync only works between Firefox-based browsers.</p>
+          </div>
+          <div class="only-chromium">
+            <p>Monkey Wrench data rides along with the browser's own sync, through the Google account signed in to Chrome (with <b>Extensions</b> turned on in its sync settings).</p>
+            <p class="muted small">Chrome gives each extension about 100 KB of sync space. Scripts installed from a link sync as that link and re-download on the other browser. Large scripts you wrote or edited yourself may not fit; Monkey Wrench lists any it had to leave out after each sync. Brave Sync and Thorium may not carry extension data at all, and browser sync never reaches Firefox; Google Drive or WebDAV work everywhere.</p>
+          </div>
+        </div>
+
+        <div class="pane-provider hidden" data-for="gdrive">
+          <div class="frow2">
+            <label class="fcol2"><b>Google OAuth client ID</b>
+              <input type="text" id="gdClientId" placeholder="1234567890-abc….apps.googleusercontent.com" spellcheck="false" autocomplete="off">
+            </label>
+            <button class="btn" id="btnGdSave">Save</button>
+          </div>
+          <div class="frow2">
+            <span id="gdState" class="muted small">Not connected</span>
+            <span class="spacer"></span>
+            <button class="btn primary" id="btnGdConnect">Connect Google Drive</button>
+            <button class="btn" id="btnGdDisconnect">Disconnect</button>
+          </div>
+          <details class="guide" id="gdGuide">
+            <summary><b>How to get a client ID</b> (one time, about 10 minutes)</summary>
+            <p class="muted small">Google requires every app that reads Drive to have its own sign-in key. This one belongs to you, so your scripts never pass through anyone else's servers.</p>
+            <ol>
+              <li>Open <a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud Console → New project</a>. Name it anything (e.g. <i>Monkey Wrench</i>) and create it.</li>
+              <li>Go to <a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a> and click <b>Enable</b>.</li>
+              <li>Open <a href="https://console.cloud.google.com/auth/overview" target="_blank" rel="noopener">Google Auth Platform</a> and click <b>Get started</b>. Enter an app name and your email, choose <b>External</b>, and finish.</li>
+              <li>Under <b>Audience → Test users</b>, add your own Google account. (The app can stay in "Testing"; only test users can sign in.)</li>
+              <li>Under <b>Clients</b>, click <b>Create client</b>. Application type: <b>Web application</b>. Under <b>Authorized redirect URIs</b>, add exactly:
+                <div class="copyrow"><code id="gdRedirect">…</code><button class="btn sm" id="btnCopyRedirect">Copy</button></div>
+              </li>
+              <li>Click <b>Create</b>, copy the <b>Client ID</b> (it ends in <code>.apps.googleusercontent.com</code>), paste it above, click <b>Save</b>, then <b>Connect Google Drive</b>.</li>
+            </ol>
+            <p class="muted small">Use the same client ID in Monkey Wrench on every browser. To sync between Firefox-based and Chromium-based browsers, add both browsers' redirect addresses (shown in each one's Sync tab) to the same client; every Chromium browser shares one address. Monkey Wrench only asks for access to its own hidden app folder, not your files. Google may say the app is unverified; that's expected for a personal key. Click <b>Continue</b>.</p>
+          </details>
+        </div>
+
+        <div class="pane-provider hidden" data-for="webdav">
+          <label class="fcol2"><b>Folder URL</b>
+            <input type="url" id="wdUrl" placeholder="https://cloud.example.com/remote.php/dav/files/you/MonkeyWrench/" spellcheck="false"></label>
+          <div class="frow2">
+            <label class="fcol2"><b>Username</b><input type="text" id="wdUser" autocomplete="off" spellcheck="false"></label>
+            <label class="fcol2"><b>Password</b><input type="password" id="wdPass" autocomplete="new-password"></label>
+          </div>
+          <div class="frow2">
+            <span class="muted small">Tip: use an app password, not your main one. The folder is created if it doesn't exist.</span>
+            <span class="spacer"></span>
+            <button class="btn" id="btnWdSave">Save</button>
+          </div>
+        </div>
+
+        <div class="sync-options pane-on hidden">
+          <h3>What to sync</h3>
+          <label class="row"><span><b>Stored values</b><br><span class="muted small">Data scripts save (settings, bookmarks, stats…).</span></span>
+            <span class="switch"><input type="checkbox" id="optValues"><span></span></span></label>
+          <label class="row"><span><b>Monkey Wrench settings</b><br><span class="muted small">Update schedule, editor and badge options, and sites with scripts disabled. The on/off switch stays per browser.</span></span>
+            <span class="switch"><input type="checkbox" id="optSettings"><span></span></span></label>
+          <label class="row"><span><b>Sync automatically</b><br><span class="muted small">A minute after changes, at browser start, and on a schedule.</span></span>
+            <span class="row-controls">
+              <select id="optInterval">
+                <option value="15">every 15 min</option><option value="30">every 30 min</option>
+                <option value="60">hourly</option><option value="180">every 3 hours</option>
+              </select>
+              <span class="switch"><input type="checkbox" id="optAuto"><span></span></span>
+            </span></label>
+          <label class="row"><span><b>This browser's name</b><br><span class="muted small">Shown in the cloud copy as the last browser that changed it.</span></span>
+            <input type="text" id="optDevice" placeholder="e.g. Waterfox laptop" maxlength="60"></label>
+        </div>
+
+        <div id="syncResult" class="sync-result hidden"></div>
+
+        <details class="guide pane-on hidden">
+          <summary><b>Recovery</b></summary>
+          <p class="muted small">Normal syncing merges both sides and never wipes anything. Use these only to settle a mess.</p>
+          <div class="frow2 wrap">
+            <button class="btn" id="btnPull">Make this browser match the cloud</button>
+            <button class="btn" id="btnPush">Make the cloud match this browser</button>
+            <button class="btn danger" id="btnResetCloud">Delete the cloud copy</button>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view hidden">
+      <form id="settingsForm" class="card settings">
+        <h2>General</h2>
+        <label class="row"><span><b>Show script count on toolbar icon</b><br><span class="muted small">Number of enabled scripts matching the current tab.</span></span>
+          <span class="switch"><input type="checkbox" name="showBadge"><span></span></span></label>
+        <label class="row"><span><b>Open install page for .user.js links</b><br><span class="muted small">Turn off to view userscript files as plain text.</span></span>
+          <span class="switch"><input type="checkbox" name="interceptInstalls"><span></span></span></label>
+        <label class="row"><span><b>Close or go back after installing</b></span>
+          <span class="switch"><input type="checkbox" name="closeInstallTab"><span></span></span></label>
+
+        <h2>Sites with scripts disabled</h2>
+        <p class="muted small">Set from the toolbar popup (&ldquo;Scripts allowed on this site&rdquo; switch). No script runs on these hosts. Subdomains are separate entries.</p>
+        <div id="siteBlockList" class="small"></div>
+
+        <h2>Updates</h2>
+        <label class="row"><span><b>Check for script updates</b></span>
+          <select name="updateIntervalHours">
+            <option value="0">Never (manual only)</option>
+            <option value="6">Every 6 hours</option>
+            <option value="12">Every 12 hours</option>
+            <option value="24">Daily</option>
+            <option value="72">Every 3 days</option>
+            <option value="168">Weekly</option>
+          </select></label>
+        <label class="row"><span><b>Notify me when scripts update</b></span>
+          <span class="switch"><input type="checkbox" name="notifyUpdates"><span></span></span></label>
+        <p class="muted small" id="lastCheck"></p>
+
+        <h2>Security</h2>
+        <label class="row"><span><b>Enforce <code>@connect</code></b><br><span class="muted small">Limit GM_xmlhttpRequest to hosts a script declared with @connect. The page's own host is always allowed. Redirects to other hosts are blocked too (the request is sent, but the script never sees the answer).</span></span>
+          <span class="switch"><input type="checkbox" name="enforceConnect"><span></span></span></label>
+        <label class="row"><span><b>Ask about other hosts</b><br><span class="muted small">With the setting above on, a small window asks whether a script may contact a host it didn't declare. Off: such requests are simply blocked.</span></span>
+          <span class="switch"><input type="checkbox" name="askConnect"><span></span></span></label>
+
+        <h2>Safety backups</h2>
+        <p class="muted small">Saved automatically before an import, a bulk update or a one-sided sync. Restoring puts scripts, stored values, settings and order back, and saves the current state first so you can undo that too.</p>
+        <div id="snapList" class="small"></div>
+
+        <h2>Editor &amp; appearance</h2>
+        <label class="row"><span><b>Theme</b></span>
+          <select name="editorTheme">
+            <option value="auto">Match system</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select></label>
+        <label class="row"><span><b>Tab size</b></span>
+          <select name="editorTabSize"><option value="2">2</option><option value="4">4</option><option value="8">8</option></select></label>
+        <label class="row"><span><b>Wrap long lines</b></span>
+          <span class="switch"><input type="checkbox" name="editorLineWrap"><span></span></span></label>
+
+        <h2>Diagnostics</h2>
+        <div class="fcol" style="gap:6px;padding:8px 0">
+          <span><b>Which scripts run on a page?</b><br><span class="muted small">Paste a URL to see the scripts that would run, in execution order.</span></span>
+          <input type="text" id="testUrl" placeholder="https://www.example.com/page" spellcheck="false" autocomplete="off">
+          <label class="small muted"><input type="checkbox" id="testAll"> Also show scripts that don't match</label>
+          <div id="testResult" class="small"></div>
+        </div>
+        <div class="row"><span><b>Re-register all scripts</b><br><span class="muted small">Rebuilds every registration with the browser. Use if scripts stop running after a browser update.</span></span>
+          <button type="button" class="btn" id="btnResync">Re-register</button></div>
+        <div class="row"><span><b>Platform support</b></span><span id="platformInfo" class="small muted"></span></div>
+      </form>
+    </section>
+
+    <section id="view-help" class="view hidden">
+      <div class="card help">
+        <h2>Getting started</h2>
+        <p>Click any <code>.user.js</code> link (for example on Greasy Fork or GitHub) and Monkey Wrench shows an install page with the script's permissions. You can also write your own with <b>+ New script</b>.</p>
+        <h2>Moving from Tampermonkey or Violentmonkey</h2>
+        <p>Export from the old manager as a <b>.zip</b> (Tampermonkey: Utilities → Export → Zip; Violentmonkey: Settings → Backup → Export) and drop it here. Scripts are reinstalled with their stored values, on/off state and install links, so they keep updating.</p>
+        <h2>Copying scripts to a computer that can't sync</h2>
+        <p>Click <b>Export scripts…</b>, pick the scripts (<b>Changed since last export</b> picks only the new and edited ones) and save. On the other computer, drop the file on this page. Scripts already there are replaced but keep their stored values, settings and on/off state.</p>
+        <h2>Undoing things</h2>
+        <p>Monkey Wrench saves a safety backup before an import, a bulk update or a one-sided sync (Settings → Safety backups). Each script also keeps its earlier versions in the editor's <b>History</b> tab.</p>
+        <h2>How scripts run</h2>
+        <ul>
+          <li>Scripts with <code>@grant none</code> (or that use no GM functions) run directly in the page.</li>
+          <li>Scripts that use GM functions run in an isolated sandbox. The page's own variables and functions are reachable through <code>unsafeWindow</code>.<span class="only-chromium"> On Chromium each access crosses between two worlds, so it is slower than in the page itself, and plain objects you hand to the page are copied. A script that only needs the page can use <code>@inject-into page</code>, which runs it there without GM functions.</span></li>
+          <li><code>@match</code>, <code>@include</code> (globs and <code>/regex/</code>), <code>@exclude</code>, <code>@exclude-match</code>, <code>@run-at</code> (start/body/end/idle/context-menu), <code>@noframes</code>, <code>@require</code>, <code>@resource</code> and <code>@inject-into page|content</code> are supported.</li>
+        </ul>
+        <h2>Supported GM APIs</h2>
+        <p class="mono small">GM_info, GM_getValue/setValue/deleteValue/listValues, GM_getValues/setValues/deleteValues, GM_addValueChangeListener, GM_addStyle, GM_addElement, GM_xmlhttpRequest, GM_download, GM_openInTab, GM_notification, GM_setClipboard, GM_registerMenuCommand, GM_unregisterMenuCommand, GM_getResourceText, GM_getResourceURL, GM_log, GM_getTab/saveTab/getTabs, unsafeWindow, window.close, window.focus, window.onurlchange — plus the promise-based GM.* versions.</p>
+        <h2>Not supported</h2>
+        <p class="small">GM_cookie, GM_webRequest and GM_audio.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="urlDialog" class="card">
+    <form method="dialog">
+      <h3>Install from URL</h3>
+      <p class="muted small">Paste a link to a <code>.user.js</code> file.</p>
+      <input type="url" id="urlInput" placeholder="https://…/script.user.js" required>
+      <div class="dialog-actions">
+        <button class="btn" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn primary" value="ok">Continue</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="exportDialog" class="card">
+    <h3>Export scripts</h3>
+    <p class="muted small">Saves plain <code>.user.js</code> files: one script as a file, several as a <code>.zip</code>. Stored values and settings are left out; use <b>Export</b> for a full backup.</p>
+    <div class="export-pick">
+      <button type="button" class="btn sm" id="exportAllBtn">All</button>
+      <button type="button" class="btn sm" id="exportNoneBtn">None</button>
+      <button type="button" class="btn sm" id="exportChangedBtn"></button>
+    </div>
+    <div id="exportList" class="export-list"></div>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="exportCancel">Cancel</button>
+      <button type="button" class="btn primary" id="exportGo"></button>
+    </div>
+  </dialog>
+
+  <script src="../compat.js"></script>
+
+  <script src="../../vendor/fflate.js"></script>
+  <script src="../lib/meta.js"></script>
+  <script src="../lib/ui.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

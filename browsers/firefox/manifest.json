@@ -1,0 +1,82 @@
+{
+  "manifest_version": 3,
+  "name": "Monkey Wrench",
+  "short_name": "Monkey Wrench",
+  "version": "0.8.0",
+  "description": "A userscript manager for Firefox-based browsers. Runs Greasemonkey / Tampermonkey / Violentmonkey style scripts.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "monkeywrench@userscripts.local",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "scripts": [
+      "src/compat.js",
+      "vendor/fflate.js",
+      "src/lib/meta.js",
+      "src/lib/gm-runtime.js",
+      "src/lib/page-bridge.js",
+      "src/background.js",
+      "src/safety.js",
+      "src/connect-ask.js",
+      "src/platform/firefox.js",
+      "src/sync.js"
+    ]
+  },
+  "action": {
+    "default_title": "Monkey Wrench",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "options_ui": {
+    "page": "src/dashboard/dashboard.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "tabs",
+    "identity",
+    "alarms",
+    "notifications",
+    "clipboardWrite",
+    "downloads",
+    "webRequest",
+    "webRequestBlocking",
+    "scripting",
+    "contextMenus"
+  ],
+  "optional_permissions": [
+    "userScripts"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/install/install.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

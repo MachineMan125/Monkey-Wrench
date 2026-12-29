@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monkey Wrench — Editor</title>
+  <link rel="icon" href="../../icons/icon-32.png">
+  <link rel="stylesheet" href="../../vendor/codemirror/codemirror.css">
+  <link rel="stylesheet" href="../../vendor/codemirror/dialog.css">
+  <link rel="stylesheet" href="../../vendor/codemirror/foldgutter.css">
+  <link rel="stylesheet" href="../lib/ui.css">
+  <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+  <header class="ebar">
+    <a class="btn ghost sm" href="../dashboard/dashboard.html" title="Back to dashboard">← Dashboard</a>
+    <div class="etitle">
+      <span id="scriptName">New script</span>
+      <span id="scriptVersion" class="muted small"></span>
+      <span id="dirty" class="chip warn hidden">unsaved</span>
+    </div>
+    <nav class="etabs">
+      <button class="etab active" data-tab="code">Code</button>
+      <button class="etab" data-tab="settings">Settings</button>
+      <button class="etab" data-tab="values">Values</button>
+      <button class="etab" data-tab="history">History</button>
+      <button class="etab" data-tab="info">Info</button>
+    </nav>
+    <label class="enabled-toggle" id="enabledWrap" title="Enable or disable this script">
+      <span class="switch"><input type="checkbox" id="enabled" checked><span></span></span>
+    </label>
+    <button class="btn primary" id="btnSave" title="Save (Ctrl+S)">Save</button>
+    <button class="btn" id="btnSaveClose">Save &amp; close</button>
+  </header>
+
+  <div id="errorBar" class="errorbar hidden"></div>
+
+  <section class="pane" id="pane-code"><div id="editor"></div></section>
+
+  <section class="pane hidden" id="pane-settings">
+    <div class="card form">
+      <div id="modifiedNote" class="banner hidden">
+        <div>
+          <h3>Edited locally</h3>
+          <p>Automatic updates are paused for this script so your changes aren't overwritten.</p>
+          <button class="btn" id="btnResume">Resume updates (allow overwrite)</button>
+        </div>
+      </div>
+      <label class="frow"><span><b>Check for updates automatically</b><br><span class="muted small" id="updateUrlNote"></span></span>
+        <span class="switch"><input type="checkbox" id="autoUpdate"><span></span></span></label>
+      <label class="fcol"><b>Also run on</b> <span class="muted small">One pattern per line. Globs (<code>*://example.com/*</code>) or <code>/regex/</code>. Added to the script's own @include rules.</span>
+        <textarea id="extraIncludes" rows="4" spellcheck="false"></textarea></label>
+      <label class="fcol"><b>Never run on</b> <span class="muted small">One pattern per line. Added to the script's own @exclude rules.</span>
+        <textarea id="extraExcludes" rows="4" spellcheck="false"></textarea></label>
+      <label class="fcol"><b>Always let it contact</b> <span class="muted small">One host per line. Used when “Enforce @connect” is on, on top of the script's own @connect list. <code>example.com</code> covers its subdomains.</span>
+        <textarea id="connectAllow" rows="3" spellcheck="false"></textarea></label>
+      <label class="fcol"><b>Never let it contact</b> <span class="muted small">One host per line, or <code>*</code> to block every host the script didn't get permission for. Beats @connect and the list above.</span>
+        <textarea id="connectDeny" rows="3" spellcheck="false"></textarea></label>
+      <div><button class="btn primary" id="btnSaveSettings">Save settings</button></div>
+    </div>
+  </section>
+
+  <section class="pane hidden" id="pane-values">
+    <div class="card form">
+      <p class="muted small">Data this script saved with <code>GM_setValue</code>, as JSON. Saving changes only the entries you edit, so anything the script stores meanwhile is kept.</p>
+      <textarea id="valuesText" rows="22" spellcheck="false"></textarea>
+      <div class="frow-actions">
+        <button class="btn" id="btnReloadValues">Reload</button>
+        <button class="btn danger" id="btnClearValues">Clear all</button>
+        <button class="btn primary" id="btnSaveValues">Save values</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane hidden" id="pane-history">
+    <div class="card form">
+      <p class="muted small">Earlier versions of this script, kept each time an edit, update or sync replaces its code (up to 20). Open one to look at it; nothing changes until you press Save.</p>
+      <div id="historyBox"></div>
+    </div>
+  </section>
+
+  <section class="pane hidden" id="pane-info">
+    <div class="card form" id="infoBox"></div>
+  </section>
+
+  <script src="../compat.js"></script>
+
+  <script src="../../vendor/codemirror/codemirror-bundle.js"></script>
+  <script src="../../vendor/acorn/acorn.js"></script>
+  <script src="../lib/meta.js"></script>
+  <script src="../lib/ui.js"></script>
+  <script src="editor.js"></script>
+</body>
+</html>

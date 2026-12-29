@@ -1,0 +1,5 @@
+dist/
+__pycache__/
+
+# Backups hold script values, which can include API keys
+monkeywrench-backup*

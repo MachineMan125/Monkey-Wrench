@@ -1,0 +1,60 @@
+{
+  "manifest_version": 3,
+  "name": "Monkey Wrench",
+  "short_name": "Monkey Wrench",
+  "version": "0.8.0",
+  "description": "A userscript manager for Chromium-based browsers. Runs Greasemonkey / Tampermonkey / Violentmonkey style scripts.",
+  "minimum_chrome_version": "120",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAstJCQzpP0HA4TdK1S+xpX1jVqTtJKOwmZ/Uowmv3HRAGxzmuntEnB2Lt7BMWl5IznnvjuJuMTKecpM42tx7+rxPUGhCut48NLQtjcbUCZYOmbS4hjxDmINcuvccaPaZ4YW6cc5h8keGiYitH0AtnZHF4HeEpgNi23ei6b0ZYs/tkK3xB6D5+3TprPNnFDlMZUbwn9j/v+quOzfShCbzIpVaIKOTdMku5sumIYgrQH1eT5d8wiuKEKmnAeuKO+phZcwZb1JsPMA/tpl7EQlOy0PDbLE3h8rpZ4TZCFYPAO+xwFBF3VGKMD4V/rKAoleZqk5ViW06zAReI27e8HmPHFQIDAQAB",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "src/sw.js"
+  },
+  "action": {
+    "default_title": "Monkey Wrench",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "options_ui": {
+    "page": "src/dashboard/dashboard.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "tabs",
+    "alarms",
+    "notifications",
+    "clipboardWrite",
+    "downloads",
+    "declarativeNetRequestWithHostAccess",
+    "userScripts",
+    "offscreen",
+    "identity",
+    "scripting",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/install/install.html"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ]
+}

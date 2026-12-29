@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Monkey Wrench</title>
+  <link rel="stylesheet" href="../lib/ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="phead">
+    <img src="../../icons/icon-32.png" alt="" width="20" height="20">
+    <b>Monkey Wrench</b>
+    <span class="spacer"></span>
+    <button class="btn sm" id="btnTest" type="button" title="Which scripts run on a URL, and why not?" aria-expanded="false">🔍 Check</button>
+    <label class="switch" title="Turn all scripts on or off"><input type="checkbox" id="globalEnabled" aria-label="Run userscripts"><span></span></label>
+  </header>
+  <div id="setup" class="setup hidden">
+    <p><b>Setup isn't finished.</b> Scripts can't run until you allow user scripts.</p>
+    <button class="btn primary sm" id="btnSetup">Finish setup</button>
+  </div>
+  <section id="tester" class="tester hidden">
+    <input type="text" id="testUrl" spellcheck="false" autocomplete="off" aria-label="URL to check">
+    <label class="small muted"><input type="checkbox" id="testAll"> Also show scripts that don't match</label>
+    <div id="testResult" class="small"></div>
+  </section>
+  <div class="host muted small" id="host"></div>
+  <div class="site" id="site"></div>
+  <div class="reload hidden" id="reloadbar">
+    <span>Changes apply after the page reloads.</span>
+    <button class="btn sm primary" id="btnReload">Reload page</button>
+  </div>
+  <section id="scripts"></section>
+  <section id="frames"></section>
+  <section id="menus"></section>
+  <footer class="pfoot">
+    <button class="btn sm" id="btnNew">+ New for this site</button>
+    <button class="btn sm" id="btnUpdates">Updates</button>
+    <span class="spacer"></span>
+    <button class="btn sm primary" id="btnDash">Dashboard</button>
+  </footer>
+  <script src="../compat.js"></script>
+  <script src="../lib/meta.js"></script>
+  <script src="../lib/ui.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

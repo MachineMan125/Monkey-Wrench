@@ -1,0 +1,21 @@
+# Manual only: Actions tab > Package Monkey Wrench > Run workflow.
+name: Package Monkey Wrench
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v5
+    - name: Check JavaScript syntax
+      run: find shared/src browsers -name '*.js' -print0 | xargs -0 -n1 node --check
+    - name: Build all three packages
+      run: python3 build.py
+    - uses: actions/upload-artifact@v6
+      with:
+        name: monkey-wrench
+        path: dist/
+        if-no-files-found: error

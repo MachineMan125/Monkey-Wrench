@@ -1,0 +1,28 @@
+html, body { height: auto; }
+body { display: block; overflow: auto; }
+main { max-width: 880px; margin: 0 auto; padding: 28px 20px 60px; display: flex; flex-direction: column; gap: 16px; }
+
+.panel { padding: 24px 28px; }
+.loading { text-align: center; padding: 30px 0; }
+.loading p { margin: 10px 0 0; }
+
+.head { display: flex; gap: 16px; align-items: flex-start; }
+.head .icon-img, .head .icon-fallback { width: 52px; height: 52px; border-radius: 12px; font-size: 22px; }
+.head h1 { font-size: 22px; line-height: 1.25; }
+.head .sub { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px; color: var(--muted); }
+.desc { margin: 16px 0 4px; font-size: 14.5px; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px 28px; margin-top: 20px; }
+.grid h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.grid ul { margin: 0; padding-left: 18px; }
+.grid li { margin: 2px 0; word-break: break-all; }
+.grid .perm { display: flex; gap: 8px; align-items: baseline; }
+.warnbox { margin-top: 18px; }
+
+.actions { display: flex; gap: 10px; align-items: center; margin-top: 24px; flex-wrap: wrap; }
+.actions .spacer { flex: 1; }
+.done { display: flex; gap: 12px; align-items: center; color: var(--ok); font-weight: 600; font-size: 15px; }
+
+.source { overflow: hidden; }
+.source-head { display: flex; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+#source .CodeMirror { height: 60vh; }

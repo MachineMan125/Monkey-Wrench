@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install userscript — Monkey Wrench</title>
+  <link rel="icon" href="../../icons/icon-32.png">
+  <link rel="stylesheet" href="../../vendor/codemirror/codemirror.css">
+  <link rel="stylesheet" href="../lib/ui.css">
+  <link rel="stylesheet" href="../editor/editor.css">
+  <link rel="stylesheet" href="install.css">
+</head>
+<body>
+  <main>
+    <div class="card panel" id="panel">
+      <div class="loading" id="loading">
+        <img src="../../icons/icon-48.png" alt="" width="40" height="40">
+        <p>Fetching script…</p>
+        <p class="muted small mono" id="srcUrl"></p>
+      </div>
+    </div>
+    <div class="card source hidden" id="sourceCard">
+      <div class="source-head">
+        <b>Source</b>
+        <span class="muted small" id="sourceSize"></span>
+      </div>
+      <div id="source"></div>
+    </div>
+  </main>
+  <script src="../compat.js"></script>
+  <script src="../../vendor/codemirror/codemirror-bundle.js"></script>
+  <script src="../lib/meta.js"></script>
+  <script src="../lib/ui.js"></script>
+  <script src="install.js"></script>
+</body>
+</html>
